@@ -1,10 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import {
   FormControl,
   FormGroup,
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
+import { AddCategoryRequest } from '../models/category.model';
+import { CategoryServiceService } from '../services/category-service.service';
 
 @Component({
   selector: 'app-add-category',
@@ -12,6 +14,18 @@ import {
   styleUrls: ['./add-category.component.css'],
 })
 export class AddCategoryComponent {
+  constructor() {
+    effect(() => {
+      if (this.categoryService.addCategoryStatus() === 'success') {
+        console.log('Category added successfully');
+      }
+      if (this.categoryService.addCategoryStatus() === 'error') {
+        console.error('Error adding category');
+      }
+    });
+  }
+  private categoryService = inject(CategoryServiceService);
+
   //1) Import reactive forms module in app.module.ts
   //2) Create form group and form controls FormGroups->FormControl
   //this group will have two form controls name and urlHandle and we will bind this form group in html
@@ -20,7 +34,7 @@ export class AddCategoryComponent {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(100)],
     }),
-    urlHandle: new FormControl<string>('', {
+    urlHandles: new FormControl<string>('', {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(200)],
     }),
@@ -35,10 +49,16 @@ export class AddCategoryComponent {
   get urlHandleFormControl() {
     //return this.addCategoryFormGroup.get('urlHandle');
     //this is type safe version of above line
-    return this.addCategoryFormGroup.controls.urlHandle;
+    return this.addCategoryFormGroup.controls.urlHandles;
   }
 
   onSubmit() {
-    console.log(this.addCategoryFormGroup.getRawValue());
+    const addCategoryFormValue = this.addCategoryFormGroup.getRawValue();
+
+    const addCategoryRequestDto: AddCategoryRequest = {
+      name: addCategoryFormValue.name,
+      urlHandles: addCategoryFormValue.urlHandles,
+    };
+    this.categoryService.addCategory(addCategoryRequestDto);
   }
 }
