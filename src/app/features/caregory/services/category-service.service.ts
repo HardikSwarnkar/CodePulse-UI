@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { AddCategoryRequest } from '../models/category.model';
+import { AddCategoryRequest, CategoryResponse } from '../models/category.model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +9,10 @@ export class CategoryServiceService {
   private http = inject(HttpClient);
   private baseUrl = 'https://localhost:7030';
 
+  //signals to track status
   addCategoryStatus = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
+  getCategoryStatus = signal<'idle' | 'loading' | 'success' | 'error'>('idle');
+  categories = signal<CategoryResponse[]>([]); // ✅ signal for category list
 
   /*without creating interface model
   addCategory(category: { name: string; urlHandle: string }) {
@@ -27,5 +30,23 @@ export class CategoryServiceService {
         this.addCategoryStatus.set('error');
       },
     });
+  }
+
+  getAllCategories() {
+    this.getCategoryStatus.set('loading');
+
+    this.http
+      .get<CategoryResponse[]>(`${this.baseUrl}/api/Categories`)
+      .subscribe({
+        next: (data) => {
+          this.categories.set(data); // ✅ store fetched categories
+          this.getCategoryStatus.set('success');
+        },
+        error: () => {
+          this.getCategoryStatus.set('error');
+        },
+      });
+
+    return this.categories; // ✅ return signal so component can call categories()
   }
 }

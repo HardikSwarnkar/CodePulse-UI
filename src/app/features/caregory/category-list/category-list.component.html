@@ -1,9 +1,47 @@
 <div class="container">
   <h1 class="mt-3">Category List</h1>
+
   <div class="d-flex justify-content-end mt-3">
-    <!--Here we added "/" before admin to make it absoulute path otherwise it will try to change the old path having admin-->
-    <a [routerLink]="['/admin', 'categories', 'add']" class="btn btn-primary"
-      >Add Category</a
-    >
+    <!-- absolute path -->
+    <a [routerLink]="['/admin', 'categories', 'add']" class="btn btn-primary">
+      Add Category
+    </a>
   </div>
+
+  <!-- Loading state -->
+  <p *ngIf="isLoading()">Loading categories...</p>
+
+  <!-- Error state -->
+  <p *ngIf="isError()" class="text-danger">
+    Failed to load categories. Please try again later.
+  </p>
+
+  <!-- Table of categories -->
+  <table
+    class="table table-striped mt-3"
+    *ngIf="!isLoading() && !isError() && categories().length"
+  >
+    <thead>
+      <tr>
+        <th scope="col">ID</th>
+        <th scope="col">Name</th>
+        <th scope="col">URL Handle</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let category of categories()">
+        <th scope="row">{{ category.id }}</th>
+        <td>{{ category.name }}</td>
+        <td>{{ category.urlHandles }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Empty state -->
+  <p
+    *ngIf="!isLoading() && !isError() && !categories().length"
+    class="text-warning"
+  >
+    No categories found.
+  </p>
 </div>
