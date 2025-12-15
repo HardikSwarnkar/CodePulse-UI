@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { AddCategoryRequest, CategoryResponse } from '../models/category.model';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryServiceService {
   private http = inject(HttpClient);
-  private baseUrl = 'https://localhost:7030';
+  private baseUrl = environment.apiBaseUrl;
 
   //signals to track status
   addCategoryStatus = signal<'idle' | 'loading' | 'success' | 'error'>('idle');

@@ -1,1 +1,4 @@
-export const environment = {};
+export const environment = {
+  apiBaseUrl: 'https://localhost:7030',
+  environmentName: 'production',
+};
